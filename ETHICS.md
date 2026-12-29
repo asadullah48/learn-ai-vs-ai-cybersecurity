@@ -29,9 +29,7 @@ This page is a plain-language summary, not legal advice. If you aren't sure whet
 
 I have read this page and `SCOPE.md`. I will follow every rule above in this bootcamp and after it. I understand that breaking a rule fails the bootcamp, and that the law where I live applies to me whatever this page says.
 
-- **Name:*ASADULLAH SHAFIQUE*
-- **GitHub username:*asadullah48*
-- **Country, and its computer-crime law:*PAKISTAN and Golden rule: Always get explicit permission before testing any system.
-
-Even if your intention is to improve security, good intentions do not replace legal authorization.*
-- **Date:*12/29/2026*
+- **Name:** Asadullah Shafique
+- **GitHub username:** asadullah48
+- **Country, and its computer-crime law:** Pakistan, Prevention of Electronic Crimes Act 2016 (PECA)
+- **Date:** 2026-12-29
