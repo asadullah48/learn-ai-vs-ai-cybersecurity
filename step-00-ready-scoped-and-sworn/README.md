@@ -253,7 +253,7 @@ Use the work-checker skill on step-00-ready-scoped-and-sworn. Then run every tes
 
 *Choose one.*
 
-### Answers: 1-D | 2-A | 3-C | 4-B | 5-B | 6-A | 7-D | 8-C | 9-B | 10-C
+### Answers
 
 <details>
 <summary>Show the answers</summary>
