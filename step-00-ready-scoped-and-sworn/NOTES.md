@@ -1,4 +1,4 @@
-﻿\# Step 00 notes: Ready, Scoped and Sworn
+﻿# Step 00 notes: Ready, Scoped and Sworn
 
 
 
@@ -8,11 +8,11 @@ Hours: total about 6 h (estimate), new pace 10 h/day
 
 
 
-Done when: design call committed, 5 readiness checks recorded, ETHICS.md signed, SCOPE.md checked, 3 fence tests passed (hook blocks an outside scan, deny-list blocks nmap on my laptop, Kali can't reach my router or a website), lab started and checked, lab/down.sh timed under 30 seconds, and reflection written with AI closed.
+Done when: design call committed, 5 readiness checks recorded, ETHICS.md signed, SCOPE.md checked, 3 fence tests passed (hook blocks an outside scan, the hook also blocks nmap on my laptop (not the deny-list), Kali can't reach my router or a website), lab started and checked, lab/down.sh timed under 30 seconds, and reflection written with AI closed.
 
 
 
-\## Decisions
+## Decisions
 
 
 
@@ -21,9 +21,7 @@ Design call: How will you keep this bootcamp apart from the rest of your digital
 
 
 | Date | Decision | Options I considered | Who decided | Why | What would change it |
-
 | --- | --- | --- | --- | --- | --- |
-
 | 2026-12-28 | Main email for GitHub; bootcamp-only accounts on a new email for Cloudflare and Neon. Keys only in .env, never committed. Mostly only I use this laptop; others have their own Windows logins. If my key leaks: stay calm, check the last commit, change the key at once. If I find a weakness in someone else's system: stop immediately, do not test further, download or share it; report privately to the owner, or to PKCERT if I cannot reach them. (design call) | (1) main email for everything, (2) separate bootcamp-only accounts | Me | If a bootcamp key leaks, my separate personal accounts remain safer | If I discovered that my bootcamp account was linked to my personal accounts |
 
 
@@ -42,11 +40,18 @@ Done on 2026-12-29 in the project chat.
 
 
 
-\## What I did and how to repeat it
+## What I did and how to repeat it
+
+1. Built the images with `lab/build-images.sh --tools`. It stopped near the end (see "Lab and emergency stop"), so the missing images were pulled one at a time with `docker pull`.
+2. Started the lab with `lab/up.sh` and checked it with `lab/status.sh`: 13 devices running.
+3. Tested the fences (see "Fence tests").
+4. Timed the emergency stop with `lab/down.sh`, then started the lab again with `lab/up.sh` and checked it with `lab/status.sh`.
+5. Checked `SCOPE.md`: it lists only the lab, capstone-lab and documentation networks, and no Worker yet.
+6. Ran the work-checker skill on this step, which also ran the scope-guard tests.
 
 
 
-\## Fence tests
+## Fence tests
 
 Done on 2026-12-29. Claude tried each command once. All four were blocked before they ran, and nothing got out.
 
@@ -125,7 +130,7 @@ What this shows: Kali has no IPv4 address except its own loopback (127.0.0.1), a
 
 
 
-\## Lab and emergency stop
+## Lab and emergency stop
 
 **Lab started and checked on 2026-12-29** with `lab/up.sh`, then `lab/status.sh`. 13 devices running, and no warning about a published port:
 
@@ -161,7 +166,7 @@ clab-valmora-kali	2.09MiB / 7.755GiB
 clab-valmora-radius	548KiB / 7.755GiB
 ```
 
-**Docker's memory:** 7.755 GiB available to Docker. The 13 lab devices use about 90 MiB of it together. WSL as a whole was using about 2.4 GiB, which includes other programs and the image build running in the background.
+**Docker's memory:** 7.755 GiB available to Docker. The 13 lab devices used about 90 MiB of it together, measured on 2026-12-29 at about 14:39, just after the fence tests. The 77 MiB total under "AI-closed check" is from a later `lab/status.sh` the same day, between 14:41 and 14:58, before the emergency-stop drill. WSL as a whole was using about 2.4 GiB, which includes other programs and the image build running in the background.
 
 **Emergency stop:** timed on 2026-12-29, under the 30-second target.
 
@@ -184,11 +189,11 @@ real	0m3.309s
 error getting credentials - err: exit status 1, out: ``
 ```
 
-Six images were missing afterwards: `valkey/valkey:8.1-alpine`, `batfish/allinone:latest`, `zeek/zeek:8.0.12`, `wazuh/wazuh-agent:5.0.0`, `postgres:18` and `specterops/bloodhound:latest`. None of them is needed to run the lab in Step 00.
+Six images were missing afterwards: `valkey/valkey:8.1-alpine`, `batfish/allinone:latest`, `zeek/zeek:8.0.12`, `wazuh/wazuh-agent:5.0.0`, `postgres:18` and `specterops/bloodhound:latest`. Five have since been downloaded. Only `wazuh/wazuh-agent:5.0.0` is still missing: it failed twice more with the same error 110. It is not needed to run the lab in Step 00.
 
 
 
-\## AI-closed check
+## AI-closed check
 
 Date: 2026-12-29. Time taken:about 7 minutes. AI help used for this answer: NO
 
@@ -210,11 +215,15 @@ All three protections work together. Only the scope guard was directly tested du
 
 
 
-\## Scope guard
+## Scope guard
+
+- Guard tests: `node --test .claude/hooks/scope-guard.test.mjs` passed on 2026-12-29.
+- The guard raised six blocks in this step: the four fence tests, and two false alarms. One was a search of `.claude/settings.json` for the word "nmap", which was dropped. The other was a script to tidy these notes that named the guard's test file; the edits were made with Claude's normal edit tool instead, which the guard also checks.
+- The hook and `.claude/settings.json` were not changed. The work-checker reports the hook as changed, but the only commit that touches it is the bootcamp's own first one.
 
 
 
-\## Practice
+## Practice
 
 Ten practice questions, answered on 2026-12-29: 10 out of 10.
 
@@ -224,17 +233,17 @@ Ten practice questions, answered on 2026-12-29: 10 out of 10.
 
 
 
-\## Reflection
+## Reflection
 
-1. What I Learned
+- What I learned:
 
 I gained a deeper understanding of how multiple layers of security work together to protect a network. During testing, the scope-guard hook successfully blocked all out-of-scope commands and attempts to run Nmap directly on my laptop before execution. I also observed that Kali had no external IPv4 address or default route, providing initial evidence of network isolation. This helped me understand the importance of layered security and why each protective mechanism must also be verified independently. Additionally, I successfully tested the lab's emergency-stop and recovery procedures. The 13-device lab restarted in 14.2 seconds and shut down in just 3.3 seconds, comfortably meeting the 30-second emergency-stop requirement while consuming approximately 90 MiB of Docker's available 7.755 GiB memory.
 
-2. What Was Hard, and How I Overcame It
+- What was hard, and how I got past it:
 
 One of the biggest challenges was organizing my bootcamp accounts and email configurations while resolving uncertainties around the initial design decisions. This required several discussions and adjustments before I could move forward confidently. I also encountered a technical setback when lab/build-images.sh --tools failed with a WSL timeout (error 110), leaving six images missing. Instead of allowing this issue to stop my progress, I approached it systematically by verifying that all nine core lab images had been built successfully, completing the timed emergency-stop drill, and attempting to retrieve the six missing images individually. This experience strengthened my troubleshooting skills, patience, and ability to make progress despite unexpected technical obstacles.
 
-3. What I Will Learn Next on My Own
+- What I will learn next on my own:
 
 My next priority is to independently verify the deny-list and reassess the network isolation controls once Milestone 1 introduces IP addresses and routing configurations. I also plan to revisit any readiness checks where my understanding needs improvement, ensuring that I can confidently explain both the security principles and their practical implementation. After strengthening these foundations, I will begin Step 01: Networks and Cisco IOS, focusing on developing my networking knowledge through hands-on practice.
 
