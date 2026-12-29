@@ -169,6 +169,24 @@ clab-valmora-radius	548KiB / 7.755GiB
 
 \## AI-closed check
 
+Date: 2026-12-29. Time taken: ___ minutes. AI help used for this answer: ___
+
+**Which three things stop Claude from attacking my home router, and what would each miss alone?**
+
+| Fence | What it stops | What it would miss alone |
+| --- | --- | --- |
+| Scope-guard hook | Commands targeting IP addresses outside `SCOPE.md`, before execution | Dynamically generated IP addresses, or commands that hide their destination |
+| Deny-list | Prohibited attack tools, such as `nmap`, running directly on the laptop | Tools or commands that aren't explicitly blocked |
+| Network seal | Traffic from the Kali container to the home network and internet | Harmful activity against systems inside the permitted lab network |
+
+All three protections work together. Only the scope guard was directly tested during this exercise.
+
+**Command I ran:** `lab/status.sh`
+
+- What the output shows: 13 devices are running. Routers use the most memory, about 12 to 18 MiB each, and staff computers use about 0.5 MiB each. The total is about 77 MiB of 7.755 GiB.
+- How I know the lab is healthy: 13 devices are running, which matches the 13 I expected, and there is no WARNING about a published port.
+
+
 
 
 \## Scope guard
