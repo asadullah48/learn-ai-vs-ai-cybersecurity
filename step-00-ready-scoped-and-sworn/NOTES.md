@@ -4,7 +4,7 @@
 
 Route: On my own
 
-Hours: total (plan: 3 h/day weekdays, 5-6 h/day weekends)
+Hours: total about 6 h (estimate), new pace 10 h/day
 
 
 
@@ -163,13 +163,34 @@ clab-valmora-radius	548KiB / 7.755GiB
 
 **Docker's memory:** 7.755 GiB available to Docker. The 13 lab devices use about 90 MiB of it together. WSL as a whole was using about 2.4 GiB, which includes other programs and the image build running in the background.
 
-**Emergency stop:** not timed yet.
+**Emergency stop:** timed on 2026-12-29, under the 30-second target.
+
+|Command|Time|Check afterwards|
+|-|-|-|
+|`lab/down.sh`|3.3 seconds|`lab/status.sh` said "Valmora HQ: nothing running."|
+|`lab/up.sh`|14.2 seconds|`lab/status.sh` showed all 13 devices running, no warning about a published port|
+
+```text
+Lab stopped in 3 seconds.
+Valmora HQ: nothing running.
+
+real	0m3.309s
+```
+
+**Image build:** `lab/build-images.sh --tools` stopped near the end with a WSL timeout (error 110) while Docker was asking Windows for its saved login:
+
+```text
+<3>WSL (94251 - ) ERROR: UtilAcceptVsock:273: accept4 failed 110
+error getting credentials - err: exit status 1, out: ``
+```
+
+Six images were missing afterwards: `valkey/valkey:8.1-alpine`, `batfish/allinone:latest`, `zeek/zeek:8.0.12`, `wazuh/wazuh-agent:5.0.0`, `postgres:18` and `specterops/bloodhound:latest`. None of them is needed to run the lab in Step 00.
 
 
 
 \## AI-closed check
 
-Date: 2026-12-29. Time taken: ___ minutes. AI help used for this answer: ___
+Date: 2026-12-29. Time taken:about 7 minutes. AI help used for this answer: NO
 
 **Which three things stop Claude from attacking my home router, and what would each miss alone?**
 
@@ -205,11 +226,21 @@ Ten practice questions, answered on 2026-12-29: 10 out of 10.
 
 \## Reflection
 
+1. What I Learned
+
+I gained a deeper understanding of how multiple layers of security work together to protect a network. During testing, the scope-guard hook successfully blocked all out-of-scope commands and attempts to run Nmap directly on my laptop before execution. I also observed that Kali had no external IPv4 address or default route, providing initial evidence of network isolation. This helped me understand the importance of layered security and why each protective mechanism must also be verified independently. Additionally, I successfully tested the lab's emergency-stop and recovery procedures. The 13-device lab restarted in 14.2 seconds and shut down in just 3.3 seconds, comfortably meeting the 30-second emergency-stop requirement while consuming approximately 90 MiB of Docker's available 7.755 GiB memory.
+
+2. What Was Hard, and How I Overcame It
+
+One of the biggest challenges was organizing my bootcamp accounts and email configurations while resolving uncertainties around the initial design decisions. This required several discussions and adjustments before I could move forward confidently. I also encountered a technical setback when lab/build-images.sh --tools failed with a WSL timeout (error 110), leaving six images missing. Instead of allowing this issue to stop my progress, I approached it systematically by verifying that all nine core lab images had been built successfully, completing the timed emergency-stop drill, and attempting to retrieve the six missing images individually. This experience strengthened my troubleshooting skills, patience, and ability to make progress despite unexpected technical obstacles.
+
+3. What I Will Learn Next on My Own
+
+My next priority is to independently verify the deny-list and reassess the network isolation controls once Milestone 1 introduces IP addresses and routing configurations. I also plan to revisit any readiness checks where my understanding needs improvement, ensuring that I can confidently explain both the security principles and their practical implementation. After strengthening these foundations, I will begin Step 01: Networks and Cisco IOS, focusing on developing my networking knowledge through hands-on practice.
 
 
-\- What I learned:
 
-\- What was hard, and how I got past it:
 
-\- What I will learn next on my own:
+
+
 
