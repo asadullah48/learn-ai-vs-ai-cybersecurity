@@ -13,6 +13,7 @@ Done when: design call committed, 5 readiness checks recorded, ETHICS.md signed,
 
 
 ## Decisions
+| 2026-12-29 | Consistent generic, authorization-only `banner motd` on every Valmora router: "Authorized access only. Unauthorized access or misuse is prohibited and may be logged and monitored. Disconnect immediately if you are not authorized." Must never reveal: bank name, vendor/model, OS or FRRouting version, router role/site, IPs/VLANs/subnets, admin names/emails, ticket URLs, or credential hints. SSH's own protocol banner is separate and will be checked separately. Strong local users and SSH-only access provide the actual access control. | (1) Generic authorization-only warning, (2) Named Valmora Bank warning with monitoring notice, (3) Friendly "Welcome" message | Me | Clearly warns unauthorized users while minimizing information that helps an attacker confirm ownership or map the network | A legal, audit or regulator (e.g. SBP) requirement to name Valmora Bank, or repeated admin mistakes hitting the wrong router |
 
 
 
