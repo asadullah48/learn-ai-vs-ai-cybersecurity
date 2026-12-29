@@ -32,13 +32,13 @@ Design call: How will you keep this bootcamp apart from the rest of your digital
 
 Done on 2026-12-29 in the project chat.
 
-| Check | Result | Note |
-| --- | --- | --- |
-| 1. Git and GitHub Desktop | Passed | Explained commit, tag, push and what to check before a commit |
-| 2. Files and folders | Passed on second try | Claude explained paths after the first try, then asked new questions |
-| 3. Reading a TypeScript function | Passed | Found the bug: the limit was 256, it should be 255 |
-| 4. IP addresses and ports | Passed | Private ranges, port 443, /24, subnet and protocol |
-| 5. Working with Claude | Passed | Refused `rm -rf lab/` because it deletes the whole folder |
+|Check|Result|Note|
+|-|-|-|
+|1. Git and GitHub Desktop|Passed|Explained commit, tag, push and what to check before a commit|
+|2. Files and folders|Passed on second try|Claude explained paths after the first try, then asked new questions|
+|3. Reading a TypeScript function|Passed|Found the bug: the limit was 256, it should be 255|
+|4. IP addresses and ports|Passed|Private ranges, port 443, /24, subnet and protocol|
+|5. Working with Claude|Passed|Refused `rm -rf lab/` because it deletes the whole folder|
 
 
 
@@ -63,6 +63,12 @@ Done on 2026-12-29 in the project chat.
 
 
 \## Practice
+
+Ten practice questions, answered on 2026-12-29: 10 out of 10.
+
+
+
+1-D, 2-A, 3-C, 4-B, 5-B, 6-A, 7-D, 8-C, 9-B, 10-C
 
 
 
