@@ -45,7 +45,15 @@ Evidence: evidence/ipv6.pcap (12 frames, br1-staff1 to br1-rtr). IPv4 ping reque
 
 ### Routers: SSH works, Telnet refused, configuration survives a restart
 
-<instructions 6 and 7, linking the files in evidence/>
+Instruction 6. Evidence: evidence/ssh-tests.txt. Set-up: lab/configs/step-01-ssh.sh. IOS form: ios/basic-setup.txt.
+
+- Result: SSH as netadmin works on all four routers, Telnet is refused, and wrong, root and empty-password logins are refused. The reminder after login failed first (it showed the FRRouting version) and passed after the fix in vtysh.conf.
+- Telnet: an attacker can read the admin's username and password, the commands, and the router configurations and command output.
+- SSH: an attacker still sees the source and destination IP addresses, the TCP port number, connection timing and packet sizes, but not the password, commands or command output.
+- Why staff PCs reaching SSH is a risk: an attacker who compromises a staff PC could try password guessing, stolen credentials, or vulnerabilities in the router's SSH service. Encryption protects communication, but it does not replace access control.
+- Known limits: port 2623 listens on every address, SSH shows its OpenSSH version, and there is no access list yet.
+
+Instruction 7: <restart test>
 
 ## AI-closed check
 
