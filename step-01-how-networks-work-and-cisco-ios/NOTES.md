@@ -36,7 +36,12 @@ My correction of the agent's explanation: Claude's line 22 was missing something
 
 ### IPv4 and IPv6 side by side
 
-<instruction 5>
+Evidence: evidence/ipv6.pcap (12 frames, br1-staff1 to br1-rtr). IPv4 ping request: frame 3. IPv6 ping request: frame 7. br1-rtr link-local address on eth2: fe80::a8c1:abff:feb5:e56e.
+
+- What replaces ARP: IPv6 uses Neighbor Discovery Protocol (NDP). Frame 5: Neighbor Solicitation (NS), asking for a MAC address. Frame 6: Neighbor Advertisement (NA), providing the MAC address.
+- Why no broadcast: IPv6 uses targeted multicast to reach relevant devices instead of broadcasting to everyone.
+- TTL: Hop Limit performs the same job as IPv4's TTL. Each router decreases it by 1 to prevent packets from looping forever.
+- Missing in IPv6: the IP header checksum. In IPv4, routers must recalculate the header checksum whenever TTL changes. IPv6 has no header checksum, so routers avoid this extra calculation, making packet forwarding more efficient.
 
 ### Routers: SSH works, Telnet refused, configuration survives a restart
 
