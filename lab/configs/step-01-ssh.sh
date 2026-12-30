@@ -83,7 +83,16 @@ EOF
   docker exec "$c" chmod 644 /etc/frr/frr.conf
 
   # 7. Check the SSH settings first, then start (or restart) the SSH server. No Telnet server is installed or started.
-  docker exec "$c" sh -c '/usr/sbin/sshd -t && { pkill -x sshd || true; sleep 1; /usr/sbin/sshd; }'
+  # The main server is found by its program name in /proc: this image's pkill compares the displayed title and misses it.
+  docker exec "$c" sh -c '
+    /usr/sbin/sshd -t || exit 1
+    main() { for p in /proc/[0-9]*; do [ "$(cat "$p/comm" 2>/dev/null)" = sshd ] && echo "${p#/proc/}"; done; true; }
+    for p in $(main); do kill "$p"; done
+    for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(main)" ] && break; sleep 0.5; done
+    [ -z "$(main)" ] || { echo "the old SSH server did not stop" >&2; exit 1; }
+    /usr/sbin/sshd
+    for i in 1 2 3 4 5 6 7 8 9 10; do ss -ltnH | grep -qF " $1:22 " && exit 0; sleep 0.5; done
+    echo "nothing is listening on $1:22" >&2; exit 1' sh "$ip" || stop "$r: SSH did not restart properly."
 
   pub=$(docker exec "$c" ssh-keygen -y -f /etc/ssh/step-01_host_key)   # -y prints the PUBLIC half only
   KNOWN="$KNOWN$ip $pub"$'\n'

@@ -53,7 +53,12 @@ Instruction 6. Evidence: evidence/ssh-tests.txt. Set-up: lab/configs/step-01-ssh
 - Why staff PCs reaching SSH is a risk: an attacker who compromises a staff PC could try password guessing, stolen credentials, or vulnerabilities in the router's SSH service. Encryption protects communication, but it does not replace access control.
 - Known limits: port 2623 listens on every address, SSH shows its OpenSSH version, and there is no access list yet.
 
-Instruction 7: <restart test>
+Instruction 7. Evidence: evidence/restart-test.txt.
+
+- Result: the running configuration of br1-rtr was identical before and after the restart. The SSH server stopped and the three lab cables were lost, and the scripts brought them back.
+- My prediction was: configuration stays, netadmin lost, SSH server lost. netadmin was the surprise, because it survived.
+- Why: docker restart is like switching your laptop off and on. It keeps the same container, so the netadmin user survives. lab/up.sh is like throwing away your laptop and buying a new one. It recreates the container from its original image, so the manually created netadmin user is lost.
+- Mistake found: pkill -x sshd did not find the running SSH server, so the script did not really restart it. After the fix, the process ID changed on all four routers.
 
 ## AI-closed check
 

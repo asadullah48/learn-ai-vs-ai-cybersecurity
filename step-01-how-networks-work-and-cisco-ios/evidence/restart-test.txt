@@ -1,0 +1,140 @@
+Prediction, written before the test: the hostname and IP addresses in frr.conf stay; the netadmin user is lost; the running SSH server is lost.
+
+Step 01, instruction 7: restart of br1-rtr, 2026-12-30 17:22 PKT
+
+### before: state
+container: running, started 2026-12-30T08:44:01.045937486Z
+netadmin exists: yes
+sshd running: yes
+port 22 listening: yes
+interfaces:
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth1@if217       UP             aa:c1:ab:52:85:32 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth3@if243       UP             aa:c1:ab:48:df:ad <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if247       UP             aa:c1:ab:b5:e5:6e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+IPv4 addresses:
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if217       UP             10.66.255.2/30 
+eth2@if247       UP             10.66.242.1/24 
+### before: running configuration
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname br1-rtr
+domainname localdomain
+service integrated-vtysh-config
+!
+ip route 10.66.0.0/16 10.66.255.1
+!
+interface eth1
+ ip address 10.66.255.2/30
+exit
+!
+interface eth2
+ ip address 10.66.242.1/24
+exit
+!
+end
+
+### after: state
+container: running, started 2026-12-30T12:22:48.019117013Z
+netadmin exists: yes
+sshd running: no
+port 22 listening: no
+interfaces:
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+IPv4 addresses:
+lo               UNKNOWN        127.0.0.1/8 
+### after: running configuration
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname br1-rtr
+domainname localdomain
+service integrated-vtysh-config
+!
+ip route 10.66.0.0/16 10.66.255.1
+!
+interface eth1
+ ip address 10.66.255.2/30
+exit
+!
+interface eth2
+ ip address 10.66.242.1/24
+exit
+!
+end
+
+### diff of the running configuration (empty means identical)
+### diff of the state
+--- /tmp/claude-1000/s/872809624578/scratchpad/before.state	2026-12-30 17:22:41.434909857 +0500
++++ /tmp/claude-1000/s/872809624578/scratchpad/after.state	2026-12-30 17:22:56.602402543 +0500
+@@ -1,13 +1,8 @@
+-container: running, started 2026-12-30T08:44:01.045937486Z
++container: running, started 2026-12-30T12:22:48.019117013Z
+ netadmin exists: yes
+-sshd running: yes
+-port 22 listening: yes
++sshd running: no
++port 22 listening: no
+ interfaces:
+ lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+-eth1@if217       UP             aa:c1:ab:52:85:32 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+-eth3@if243       UP             aa:c1:ab:48:df:ad <BROADCAST,MULTICAST,UP,LOWER_UP> 
+-eth2@if247       UP             aa:c1:ab:b5:e5:6e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+ IPv4 addresses:
+ lo               UNKNOWN        127.0.0.1/8 
+-eth1@if217       UP             10.66.255.2/30 
+-eth2@if247       UP             10.66.242.1/24 
+
+### After the rebuild, 2026-12-30 17:26 PKT
+Rebuilt with lab/up.sh --servers, step-01-temporary.sh and step-01-ssh.sh (part 7 corrected: it now really restarts the SSH server).
+
+Check 1: step-01-ssh.sh run a second time (exit code 0). Main SSH server's process ID:
+hq-rtr: before 193, after 317, changed: PASS
+br1-rtr: before 173, after 294, changed: PASS
+br2-rtr: before 173, after 293, changed: PASS
+br3-rtr: before 174, after 294, changed: PASS
+
+Check 2: SSH, banners and Telnet
+hq-rtr
+  SSH login as netadmin works: PASS
+  banner shows before login (then refused with no login method): PASS
+  reminder shows after login, no FRRouting name or version: PASS
+  Telnet refused (Connection refused): PASS
+br1-rtr
+  SSH login as netadmin works: PASS
+  banner shows before login (then refused with no login method): PASS
+  reminder shows after login, no FRRouting name or version: PASS
+  Telnet refused (Connection refused): PASS
+br2-rtr
+  SSH login as netadmin works: PASS
+  banner shows before login (then refused with no login method): PASS
+  reminder shows after login, no FRRouting name or version: PASS
+  Telnet refused (Connection refused): PASS
+br3-rtr
+  SSH login as netadmin works: PASS
+  banner shows before login (then refused with no login method): PASS
+  reminder shows after login, no FRRouting name or version: PASS
+  Telnet refused (Connection refused): PASS
+
+Check 3: branch 1's cables and the ping
+eth1@if255       UP             aa:c1:ab:25:be:31 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if274       UP             aa:c1:ab:25:c1:ba <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth3@if276       UP             aa:c1:ab:fe:07:51 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br1-rtr cables up: 3 of 3: PASS
+PING 10.66.242.10 (10.66.242.10) 56(84) bytes of data.
+64 bytes from 10.66.242.10: icmp_seq=1 ttl=62 time=1.17 ms
+64 bytes from 10.66.242.10: icmp_seq=2 ttl=62 time=0.076 ms
+64 bytes from 10.66.242.10: icmp_seq=3 ttl=62 time=0.054 ms
+
+--- 10.66.242.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2213ms
+rtt min/avg/max/mdev = 0.054/0.432/1.168/0.520 ms
+ping hq-staff1 to 10.66.242.10: PASS
