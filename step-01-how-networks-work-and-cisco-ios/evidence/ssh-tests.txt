@@ -1,0 +1,299 @@
+Step 01, instruction 6: SSH tests, 2026-12-30 15:55 PKT
+Passwords, hashes and private keys are never recorded here.
+
+### Effective SSH settings (sshd -T)
+== hq-rtr
+listenaddress 10.66.240.1:22
+maxauthtries 3
+permitrootlogin no
+passwordauthentication yes
+printmotd no
+permitemptypasswords no
+banner /etc/ssh/step-01-banner
+hostkey /etc/ssh/step-01_host_key
+allowusers netadmin
+== br1-rtr
+listenaddress 10.66.255.2:22
+maxauthtries 3
+permitrootlogin no
+passwordauthentication yes
+printmotd no
+permitemptypasswords no
+banner /etc/ssh/step-01-banner
+hostkey /etc/ssh/step-01_host_key
+allowusers netadmin
+== br2-rtr
+listenaddress 10.66.255.6:22
+maxauthtries 3
+permitrootlogin no
+passwordauthentication yes
+printmotd no
+permitemptypasswords no
+banner /etc/ssh/step-01-banner
+hostkey /etc/ssh/step-01_host_key
+allowusers netadmin
+== br3-rtr
+listenaddress 10.66.255.10:22
+maxauthtries 3
+permitrootlogin no
+passwordauthentication yes
+printmotd no
+permitemptypasswords no
+banner /etc/ssh/step-01-banner
+hostkey /etc/ssh/step-01_host_key
+allowusers netadmin
+
+### Test 1: SSH login as netadmin from hq-admin, running 'show version' (host key must match)
+== hq-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+FRRouting 10.7.1_git (hq-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+configured with:
+    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-rpki' '--enable-vtysh' '--enable-multipath=64' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--enable-scripting' 'CC=cc' 'CXX=c++'
+exit code: 0
+== br1-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+FRRouting 10.7.1_git (br1-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+configured with:
+    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-rpki' '--enable-vtysh' '--enable-multipath=64' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--enable-scripting' 'CC=cc' 'CXX=c++'
+exit code: 0
+== br2-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+FRRouting 10.7.1_git (br2-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+configured with:
+    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-rpki' '--enable-vtysh' '--enable-multipath=64' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--enable-scripting' 'CC=cc' 'CXX=c++'
+exit code: 0
+== br3-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+FRRouting 10.7.1_git (br3-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+configured with:
+    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-rpki' '--enable-vtysh' '--enable-multipath=64' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--enable-scripting' 'CC=cc' 'CXX=c++'
+exit code: 0
+
+### Test 2: banner shows before login (connecting with no login method)
+== hq-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+netadmin@10.66.240.1: Permission denied (password).
+exit code: 255
+== br1-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+netadmin@10.66.255.2: Permission denied (password).
+exit code: 255
+== br2-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+netadmin@10.66.255.6: Permission denied (password).
+exit code: 255
+== br3-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.
+netadmin@10.66.255.10: Permission denied (password).
+exit code: 255
+
+### Test 3: logins that must fail
+== hq-rtr
+-- 3a wrong password for netadmin
+netadmin@10.66.240.1: Permission denied (password).
+exit code: 255
+-- 3b login as root
+root@10.66.240.1: Permission denied (password).
+exit code: 255
+-- 3c empty password for netadmin
+netadmin@10.66.240.1: Permission denied (password).
+exit code: 255
+== br1-rtr
+-- 3a wrong password for netadmin
+netadmin@10.66.255.2: Permission denied (password).
+exit code: 255
+-- 3b login as root
+root@10.66.255.2: Permission denied (password).
+exit code: 255
+-- 3c empty password for netadmin
+netadmin@10.66.255.2: Permission denied (password).
+exit code: 255
+== br2-rtr
+-- 3a wrong password for netadmin
+netadmin@10.66.255.6: Permission denied (password).
+exit code: 255
+-- 3b login as root
+root@10.66.255.6: Permission denied (password).
+exit code: 255
+-- 3c empty password for netadmin
+netadmin@10.66.255.6: Permission denied (password).
+exit code: 255
+== br3-rtr
+-- 3a wrong password for netadmin
+netadmin@10.66.255.10: Permission denied (password).
+exit code: 255
+-- 3b login as root
+root@10.66.255.10: Permission denied (password).
+exit code: 255
+-- 3c empty password for netadmin
+netadmin@10.66.255.10: Permission denied (password).
+exit code: 255
+
+### Test 4: Telnet refused (port 23), and the router's listening TCP ports
+== hq-rtr
+curl: (7) Failed to connect to 10.66.240.1 port 23 after 0 ms: Could not connect to server
+exit code: 7
+listening: 0.0.0.0:2623
+listening: 10.66.240.1:22
+listening: 10.66.240.1:53
+listening: 127.0.0.11:43535
+listening: 127.0.0.1:2601
+listening: 127.0.0.1:2616
+listening: [::]:2623
+port 23: nothing listening
+== br1-rtr
+curl: (7) Failed to connect to 10.66.255.2 port 23 after 0 ms: Could not connect to server
+exit code: 7
+listening: 0.0.0.0:2623
+listening: 10.66.255.2:22
+listening: 127.0.0.1:2601
+listening: 127.0.0.1:2616
+listening: [::]:2623
+port 23: nothing listening
+== br2-rtr
+curl: (7) Failed to connect to 10.66.255.6 port 23 after 0 ms: Could not connect to server
+exit code: 7
+listening: 0.0.0.0:2623
+listening: 10.66.255.6:22
+listening: 127.0.0.1:2601
+listening: 127.0.0.1:2616
+listening: [::]:2623
+port 23: nothing listening
+== br3-rtr
+curl: (7) Failed to connect to 10.66.255.10 port 23 after 0 ms: Could not connect to server
+exit code: 7
+listening: 0.0.0.0:2623
+listening: 10.66.255.10:22
+listening: 127.0.0.1:2601
+listening: 127.0.0.1:2616
+listening: [::]:2623
+port 23: nothing listening
+
+### Test 4, exact reason: plain TCP connection to port 23 (this curl version does not say 'refused')
+== hq-rtr
+bash: line 1: /dev/tcp/10.66.240.1/23: Connection refused
+== br1-rtr
+bash: line 1: /dev/tcp/10.66.255.2/23: Connection refused
+== br2-rtr
+bash: line 1: /dev/tcp/10.66.255.6/23: Connection refused
+== br3-rtr
+bash: line 1: /dev/tcp/10.66.255.10/23: Connection refused
+
+### Test 5: accounts (states and counts only, never a password or hash)
+== hq-rtr
+with a password: 1 ( netadmin )
+stored as SHA-512: 1
+empty password: 0
+locked: 21
+== br1-rtr
+with a password: 1 ( netadmin )
+stored as SHA-512: 1
+empty password: 0
+locked: 21
+== br2-rtr
+with a password: 1 ( netadmin )
+stored as SHA-512: 1
+empty password: 0
+locked: 21
+== br3-rtr
+with a password: 1 ( netadmin )
+stored as SHA-512: 1
+empty password: 0
+locked: 21
+== all four compared
+different passwords: 4 of 4
+different router host keys: 4 of 4
+
+### Test 6: greeting after login (LogLevel=ERROR hides the before-login banner, so any banner here is the reminder)
+== hq-rtr
+
+Hello, this is FRRouting (version 10.7.1_git).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+
+hq-rtr# exit
+exit code: 0
+SSH announces: SSH-2.0-OpenSSH_10.0
+FRRouting greeting with version: SHOWN
+== br1-rtr
+
+Hello, this is FRRouting (version 10.7.1_git).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+
+br1-rtr# exit
+exit code: 0
+SSH announces: SSH-2.0-OpenSSH_10.0
+FRRouting greeting with version: SHOWN
+== br2-rtr
+
+Hello, this is FRRouting (version 10.7.1_git).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+
+br2-rtr# exit
+exit code: 0
+SSH announces: SSH-2.0-OpenSSH_10.0
+FRRouting greeting with version: SHOWN
+== br3-rtr
+
+Hello, this is FRRouting (version 10.7.1_git).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+
+br3-rtr# exit
+exit code: 0
+SSH announces: SSH-2.0-OpenSSH_10.0
+FRRouting greeting with version: SHOWN
+
+### Test 7: can br1-staff1 reach port 22 on 10.66.255.2? (recorded as it is, not blocked)
+REACHABLE, the router answered: SSH-2.0-OpenSSH_10.0
+
+### Results
+Settings (sshd -T) match the script: PASS on all four
+1  SSH login as netadmin: PASS on all four
+2  Banner before login: PASS on all four
+3  Wrong password, root, empty password: PASS (refused) on all four
+4  Telnet: PASS (Connection refused) on all four
+5  Accounts: PASS on all four
+6  Reminder after login: FAIL on all four. FRRouting's own greeting shows, with its version.
+   Seen: "banner motd" is in neither the running configuration nor the saved frr.conf. Not fixed yet.
+7  br1-staff1 to 10.66.255.2 port 22: REACHABLE (recorded, not blocked)
+
+### Known limits
+- FRRouting's mgmtd listens on port 2623 on every address (later hardening).
+- SSH announces its version (OpenSSH_10.0) to anyone who connects.
+- No access list yet: a branch staff desktop can reach the router's SSH port.
+
+### Retest after the fix, 2026-12-30 16:43 PKT (reminder now set in each router's vtysh.conf)
+### Test 6 again: greeting after login (the before-login banner is hidden, so this text is the reminder)
+== hq-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.hq-rtr# exit
+exit code: 0
+exact banner text shown: yes | FRRouting name or version shown: no
+== br1-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.br1-rtr# exit
+exit code: 0
+exact banner text shown: yes | FRRouting name or version shown: no
+== br2-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.br2-rtr# exit
+exit code: 0
+exact banner text shown: yes | FRRouting name or version shown: no
+== br3-rtr
+WARNING: AUTHORIZED ACCESS ONLY. This system belongs to Valmora Bank. Access is restricted to personnel explicitly authorized by Valmora Bank. Unauthorized access is prohibited. Access attempts may be logged and monitored. If you are not authorized, disconnect immediately.br3-rtr# exit
+exit code: 0
+exact banner text shown: yes | FRRouting name or version shown: no
+
+### Test 1 again: SSH login as netadmin, first line of 'show version'
+== hq-rtr
+FRRouting 10.7.1_git (hq-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+exit code: 0
+== br1-rtr
+FRRouting 10.7.1_git (br1-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+exit code: 0
+== br2-rtr
+FRRouting 10.7.1_git (br2-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+exit code: 0
+== br3-rtr
+FRRouting 10.7.1_git (br3-rtr) on Linux(6.18.33.2-microsoft-standard-WSL2).
+exit code: 0

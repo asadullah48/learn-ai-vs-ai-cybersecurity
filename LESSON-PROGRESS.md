@@ -1,9 +1,10 @@
 # Lesson progress (the teacher's bookmark, not graded)
 
 - **Step:** 01, How Networks Work, and Cisco IOS
-- **Last piece finished:** instruction 4, and the capture for instruction 5 (`evidence/ipv6.pcap`, 12 frames; frames 3 and 7 are the two ping requests)
-- **Next:** instruction 5, the learner answers first: why IPv6 has no broadcast, and what replaces ARP. Then they write "IPv4 and IPv6 side by side" in `NOTES.md`
-- **After that:** instruction 6 (banner, users, SSH only, `ios/basic-setup.txt`)
+- **Last piece finished:** instruction 6: routers set up, reminder fixed in `vtysh.conf`, tests pass (`evidence/ssh-tests.txt`), `ios/basic-setup.txt` written
+- **Next:** the learner writes the routers section of `NOTES.md` in their own words and commits
+- **After that:** instruction 7 (restart branch 1; it may lose its cables, and `sshd` won't start by itself)
+- **Known limits to record:** mgmtd on port 2623, SSH announces its version, br1-staff1 can reach port 22 on 10.66.255.2
 - **Still blank in NOTES.md:** lab flags and memory, route, hours, "Done when"
-- **If the routers restart in a loop after Docker restarts:** `lab/up.sh --servers`, then `bash lab/configs/step-01-temporary.sh`
-- **Ideas to check again:** none yet
+- **After a rebuild or a restart loop:** `lab/up.sh --servers`, then `step-01-temporary.sh`, then `step-01-ssh.sh`
+- **Ideas to check again:** what an attacker can read with Telnet compared with SSH (asked, not answered yet)

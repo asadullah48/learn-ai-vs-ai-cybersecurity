@@ -1,0 +1,82 @@
+Step 01, instruction 6: basic setup of Valmora's four routers, with the Cisco IOS form beside each lab line
+============================================================================================================
+Left:  what the lab uses. [FRR] is FRRouting (vtysh or its files), [Linux] is the router's Linux system.
+Right: what an admin types on a Cisco IOS router, in this order.
+Lines starting with ! are IOS comments. The IOS side was not run on a real Cisco router.
+
+Values for each router
+  <ROUTER>    <SSH-ADDRESS>   <PASSWORD> (a placeholder; the real ones stay in lab/secrets/ and are never written here)
+  hq-rtr      10.66.240.1     <PASSWORD-hq-rtr>
+  br1-rtr     10.66.255.2     <PASSWORD-br1-rtr>
+  br2-rtr     10.66.255.6     <PASSWORD-br2-rtr>
+  br3-rtr     10.66.255.10    <PASSWORD-br3-rtr>
+
+<BANNER> is this text (IOS limits how long one typed line can be, so there it is typed over several lines):
+  WARNING: AUTHORIZED ACCESS ONLY.
+  This system belongs to Valmora Bank.
+  Access is restricted to personnel explicitly authorized by Valmora Bank.
+  Unauthorized access is prohibited.
+  Access attempts may be logged and monitored.
+  If you are not authorized, disconnect immediately.
+
+
+LAB (FRRouting or Linux)                                         | CISCO IOS
+-----------------------------------------------------------------+-----------------------------------------------------
+1. Enter configuration mode
+[Linux] docker exec -it clab-valmora-<ROUTER> vtysh              | enable
+[FRR]   configure terminal                                       | configure terminal
+
+2. Name (IOS needs a hostname and a domain name before it can make the SSH key)
+[FRR]   hostname <ROUTER>                                        | hostname <ROUTER>
+        (no line needed)                                         | ip domain-name valmora.lab
+
+3. Banner before login, and reminder after login
+[Linux] Banner /etc/ssh/step-01-banner   (file holds <BANNER>)   | banner login #
+                                                                 | <BANNER>
+                                                                 | #
+[FRR]   banner motd line <BANNER>        (in vtysh.conf)         | banner motd #
+                                                                 | <BANNER>
+                                                                 | #
+[Linux] PrintMotd no                                             | ! no equivalent: hides the Linux image's own message
+
+4. Named admin user (never a shared or default password)
+[Linux] adduser -D -s /usr/bin/vtysh netadmin                    | username netadmin privilege 15 secret <PASSWORD>
+[Linux] addgroup netadmin frrvty                                 | ! covered by "privilege 15" above
+[Linux] chpasswd -c sha512   (password arrives through a pipe)   | ! covered by "secret" above, which stores a hash
+[Linux] AllowUsers netadmin                                      | ! netadmin is the only local user created
+[Linux] PermitRootLogin no                                       | ! no equivalent: IOS has no root account
+[Linux] PermitEmptyPasswords no                                  | ! covered: the user has a secret
+
+5. SSH key and SSH settings
+[Linux] ssh-keygen -q -t ed25519 -N "" -f <KEY-FILE>             | crypto key generate rsa modulus 2048
+[Linux] HostKey /etc/ssh/step-01_host_key                        | ! IOS uses the key it just made
+        (OpenSSH speaks only version 2)                          | ip ssh version 2
+[Linux] MaxAuthTries 3                                           | ip ssh authentication-retries 3
+[Linux] LoginGraceTime 30                                        | ip ssh time-out 30
+
+6. Remote access: SSH only, with the local user
+[Linux] /usr/sbin/sshd       (starts the SSH server)             | line vty 0 15
+[Linux] PasswordAuthentication yes                               |  login local
+        (no Telnet server is installed, so port 23 is refused)   |  transport input ssh
+[Linux] ListenAddress <SSH-ADDRESS>                              | ! no direct match: IOS limits this with an access list
+[Linux] PubkeyAuthentication no                                  | ! no line: this setup uses the local password only
+[Linux] KbdInteractiveAuthentication no                          | ! no equivalent needed
+[Linux] DisableForwarding yes                                    | ! no equivalent needed
+[FRR]   end                                                      | end
+
+7. Save, so the configuration is loaded at the next start
+[FRR]   write file                                               | copy running-config startup-config
+
+8. Check
+[FRR]   show running-config                                      | show running-config
+[Linux] sshd -T                                                  | show ip ssh
+[Linux] ss -ltn                                                  | show running-config | section line vty
+
+
+Notes
+- When each IOS banner shows: "banner login" shows before login, and "banner exec" after login. Sources disagree about
+  "banner motd" over SSH version 2: some say it shows after login, others before. Check on the real router. If the
+  reminder must show only after login, use "banner exec" instead of "banner motd".
+- On the lab routers, "write file" saves only the FRRouting part. The Linux lines come back by running
+  lab/configs/step-01-ssh.sh again after a rebuild. On IOS, one save covers everything above.
+- The routers' interface addresses and routes come from lab/configs/step-01-temporary.sh, not from this file.
