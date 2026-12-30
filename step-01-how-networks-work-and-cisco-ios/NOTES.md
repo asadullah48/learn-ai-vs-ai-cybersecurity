@@ -24,6 +24,17 @@ Design call: What should every Valmora router's login banner say, and what must 
 
 <instruction 4: five claims you found in the packets, and anything that was wrong, vague or missing>
 
+Instruction 4: claims I checked in evidence/first.pcap
+1. The router changes the MAC addresses and lowers the TTL by 1: true, frames 8 and 9 (TTL 64, then 63).
+2. DNS gave 10.66.241.10 for web.valmora.lab: true, question in frame 1, answer in frame 2.
+3. The site name is readable although HTTPS is encrypted: true, SNI in frame 14.
+4. The server's certificate is readable: false, 0 packets. In TLS 1.3, handshake encryption begins immediately after the ServerHello, so the Certificate message is encrypted.
+5. The ping reply crossed two routers: true, frame 43, TTL 62.
+
+Handshake, in my words: Frames 8, 10 and 12 show SYN, SYN-ACK, ACK. The client requests a connection, the server acknowledges it, and the client sends the final acknowledgment. Ack = Seq + 1 because a SYN uses one sequence number.
+
+My correction of the agent's explanation: Claude's line 22 was missing something: it stated that the ping reply crossed two routers without explaining the TTL calculation or its assumption. The capture shows ip.ttl=62 in frame 43. A better version is: The ICMP Echo Reply in frame 43 has a TTL of 62. Assuming the sender's initial TTL was 64, the packet crossed two routers because each router decreases the TTL by one (64 - 62 = 2).
+
 ### IPv4 and IPv6 side by side
 
 <instruction 5>
